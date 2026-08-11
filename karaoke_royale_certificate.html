@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karaoke Royale — Сертификат</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#09090d; color:#fff; font-family:Arial, sans-serif; overflow:hidden;
+  }
+  body:before{
+    content:""; position:fixed; width:500px; height:500px; border-radius:50%;
+    background:rgba(180,0,255,.16); filter:blur(100px); top:-180px; left:-120px;
+  }
+  body:after{
+    content:""; position:fixed; width:450px; height:450px; border-radius:50%;
+    background:rgba(0,220,255,.12); filter:blur(100px); bottom:-180px; right:-120px;
+  }
+  .card{
+    position:relative; width:min(92%,520px); padding:42px 28px; text-align:center;
+    border:1px solid rgba(255,255,255,.12); border-radius:28px;
+    background:rgba(20,20,28,.82); backdrop-filter:blur(16px);
+    box-shadow:0 0 45px rgba(190,0,255,.18);
+  }
+  .logo{font-size:15px; letter-spacing:5px; font-weight:700; opacity:.9; margin-bottom:35px}
+  h1{font-size:28px; margin:0 0 12px}
+  .subtitle{opacity:.65; margin-bottom:28px}
+  .timer{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:25px 0;
+  }
+  .unit{
+    padding:16px 5px; border-radius:16px; background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.08)
+  }
+  .num{font-size:29px; font-weight:800}
+  .label{font-size:11px; opacity:.5; margin-top:5px}
+  .expired{font-size:28px; font-weight:800; margin:30px 0}
+  .date{font-size:12px; opacity:.45; margin-top:22px}
+  .hint{font-size:11px; opacity:.35; margin-top:20px; word-break:break-all}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">KARAOKE ROYALE</div>
+  <h1>Ваш сертификат действует ещё</h1>
+  <div class="subtitle">Успейте воспользоваться им до окончания срока действия</div>
+
+  <div id="timer" class="timer">
+    <div class="unit"><div id="days" class="num">00</div><div class="label">ДНЕЙ</div></div>
+    <div class="unit"><div id="hours" class="num">00</div><div class="label">ЧАСОВ</div></div>
+    <div class="unit"><div id="minutes" class="num">00</div><div class="label">МИНУТ</div></div>
+    <div class="unit"><div id="seconds" class="num">00</div><div class="label">СЕКУНД</div></div>
+  </div>
+
+  <div id="expired" class="expired" style="display:none">Срок действия сертификата истёк</div>
+  <div id="date" class="date"></div>
+  <div class="hint">Персональная ссылка с датой окончания</div>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const expires = params.get("expires");
+  const end = expires ? new Date(expires) : null;
+
+  const pad = n => String(Math.max(0, Math.floor(n))).padStart(2,"0");
+
+  function update() {
+    if (!end || isNaN(end.getTime())) {
+      document.getElementById("timer").style.display = "none";
+      document.getElementById("expired").style.display = "block";
+      document.getElementById("expired").textContent =
+        "Укажите дату окончания в ссылке";
+      return;
+    }
+
+    const diff = end.getTime() - Date.now();
+
+    if (diff <= 0) {
+      document.getElementById("timer").style.display = "none";
+      document.getElementById("expired").style.display = "block";
+      document.getElementById("date").textContent = "";
+      return;
+    }
+
+    const total = Math.floor(diff / 1000);
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+
+    document.getElementById("days").textContent = days;
+    document.getElementById("hours").textContent = pad(hours);
+    document.getElementById("minutes").textContent = pad(minutes);
+    document.getElementById("seconds").textContent = pad(seconds);
+
+    document.getElementById("date").textContent =
+      "Действует до: " + end.toLocaleString("ru-RU", {
+        day:"2-digit", month:"2-digit", year:"numeric",
+        hour:"2-digit", minute:"2-digit"
+      });
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
